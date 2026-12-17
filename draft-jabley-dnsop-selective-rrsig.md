@@ -67,7 +67,7 @@ informative:
 --- abstract
 
 Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -93,7 +93,7 @@ covering an RRset whenever it includes that RRset in the answer or
 authority section of a response, and to set the TC bit if they do
 not fit.
 
-Post-quantum signatures are larger than classical ones, often by one
+Post-quantum signatures are larger than traditional ones, often by one
 or two orders of magnitude ({{sizes}}). A zone moving to a
 post-quantum algorithm will be signed with both kinds for an extended
 period, during which most validators will not support the
@@ -108,8 +108,8 @@ neither well.
 DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated ({{Section 5.11 of !RFC6840}}). A response that carries
-only the classical signatures for an RRset validates as secure for
-any validator that supports the classical algorithm.
+only the traditional signatures for an RRset validates as secure for
+any validator that supports the traditional algorithm.
 
 This document allows an authoritative server to omit some RRSIG
 records from responses sent over UDP, subject to a constraint that
@@ -129,7 +129,7 @@ responses changes. Validator behaviour is also unchanged.
 
 The constraint on which signatures may be omitted does not refer to
 any particular algorithm, so the mechanism remains useful later in a
-transition, when the classical signatures are the ones no longer
+transition, when the traditional signatures are the ones no longer
 needed ({{phases}}).
 
 
@@ -137,7 +137,9 @@ needed ({{phases}}).
 
 {::boilerplate bcp14-tagged}
 
-This document uses DNS terminology defined in {{!RFC9499}}.
+This document uses DNS terminology defined in {{!RFC9499}}, and the
+terms "post-quantum algorithm" and "traditional algorithm" as defined
+in {{Section 2 of ?RFC9794}}.
 
 Validation-Mandatory Algorithm:
 : A DNSSEC algorithm for which the value of the "Implement for DNSSEC
@@ -355,10 +357,10 @@ The rule in {{server}} refers to the status of algorithms in
 {{DNSKEY-IANA}}, not to any particular algorithm, and its effect
 changes as that status changes.
 
-1. A zone is signed with a classical algorithm that is a
+1. A zone is signed with a traditional algorithm that is a
    Validation-Mandatory Algorithm and a post-quantum algorithm that
    is not. Post-quantum signatures can be omitted from responses to
-   selected clients. Classical signatures cannot be omitted.
+   selected clients. Traditional signatures cannot be omitted.
 
 2. The post-quantum algorithm becomes a Validation-Mandatory
    Algorithm. Either set of signatures can now be omitted. Choosing
@@ -367,7 +369,7 @@ changes as that status changes.
    ability to receive large responses; that is out of scope for this
    document.
 
-3. The classical algorithm is removed from the zone and its DS
+3. The traditional algorithm is removed from the zone and its DS
    RRset, and this document no longer applies to the zone.
 
 These correspond to phases 2 and 4 of the transition plan in
@@ -385,18 +387,18 @@ resolvers want signatures that they are not receiving over UDP.
 
 ## Downgrade
 
-While a classical algorithm remains in a zone's Reference Algorithm
+While a traditional algorithm remains in a zone's Reference Algorithm
 Set, a validator that supports it will accept data validated with it,
 whether or not post-quantum signatures are present
 ({{Section 5.11 of RFC6840}}). Any party on the path between a
 resolver and an authoritative server can already remove the
 post-quantum RRSIG records from a UDP response without affecting
-validation, and an attacker able to forge classical signatures can
+validation, and an attacker able to forge traditional signatures can
 already present data that validates. An authoritative server that
 omits signatures on its own initiative gives an attacker no capability
 that the attacker did not already have.
 
-A validator that wants protection against compromise of the classical
+A validator that wants protection against compromise of the traditional
 algorithm needs a local policy keyed on the zone's DS RRset
 ({{resolver}}) and a chain of trust that is signed with the
 post-quantum algorithm from its trust anchor down
@@ -443,7 +445,7 @@ Reference:
 # Signature Sizes {#sizes}
 
 The following table gives approximate signature sizes in octets for
-some classical and post-quantum algorithms, for comparison. Sizes for
+some traditional and post-quantum algorithms, for comparison. Sizes for
 post-quantum algorithms are taken from {{FIPS204}} and {{FIPS205}};
 DNSSEC encodings of those algorithms may differ slightly.
 
