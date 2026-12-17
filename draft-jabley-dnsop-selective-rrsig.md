@@ -38,6 +38,25 @@ normative:
     target: https://www.iana.org/assignments/dns-sec-alg-numbers
 
 informative:
+  CROCKER-00:
+    title: Signaling Cryptographic Algorithm Understanding in DNSSEC
+    author:
+      - fullname: Steve Crocker
+      - fullname: Scott Rose
+    date: 2008-06
+    seriesinfo:
+      Internet-Draft: draft-crocker-dnssec-algo-signal-00
+    refcontent: Work in Progress
+  INFER:
+    title: "Infer, Don't Negotiate: Unilateral ML-Based Cipher Selection for DNSSEC"
+    author:
+      - fullname: Stefan Schmid
+      - fullname: Haya Schulmann
+      - fullname: Juan Vanerio
+      - fullname: Michael Waidner
+    date: 2026-11
+    target: https://arxiv.org/abs/2612.07315
+    refcontent: ACM Workshop on Hot Topics in Networks (HotNets '26)
   I-D.jabley-dnsop-pq-dnssec-transition:
     title: "A Transition Plan for Post-Quantum DNSSEC"
     author:
@@ -383,6 +402,69 @@ receiving it, gives zone operators some indication of how many
 resolvers want signatures that they are not receiving over UDP.
 
 
+# Related Work {#related}
+
+The size of responses from zones signed with more than one algorithm
+has been recognised as a problem since EDNS(0) was first specified,
+and several earlier proposals have allowed a server to send only some
+of the signatures that cover an RRset. Each of them relied on the
+client to say which signatures it wanted.
+
+{{?I-D.ietf-dnsind-sigalgopt}} defined an EDNS(0) option carrying an
+ordered list of algorithms, and required a server to return only the
+signatures made with the first listed algorithm for which signatures
+were available. Early revisions of the document that became
+{{?RFC6975}} similarly had the server select signatures according to
+algorithms listed by the client {{CROCKER-00}}. That behaviour was
+removed during development, and {{Section 6 of RFC6975}} now says that
+the options it defines &#77;UST NOT trigger any special processing on
+the server, such as RRSIG filtering.
+{{?I-D.huque-dnssec-alg-nego}} defined a new EDNS(0) option listing
+algorithms in order of preference, explained why the option in
+{{RFC6975}} could not be reused, and had the server return
+signatures made with only the most preferred algorithm that it
+supported. Proposals of this kind have been discussed again in the
+context of post-quantum algorithms, for example to return post-quantum
+signatures only to clients that ask for them.
+
+This document differs from those proposals in that it requires no
+signal from the client and no change to validators. The decision to
+omit signatures is made by the authoritative server according to its
+own policy ({{selection}}), and is constrained so that every
+conforming validator can still validate the response ({{server}}).
+Responses with every signature remain available over Stream
+Transports, so a client that wants them does not need to negotiate
+for them. Client signalling is discussed further in
+{{client-signalling}}.
+
+{{INFER}} describes a system in which a proxy in front of an
+authoritative server removes the signatures made with one of two
+algorithms from each response, without any change to clients, using
+characteristics of the query to predict which algorithms the client
+can validate. This document has a similar aim but specifies the
+behaviour as a protocol change, leaves the choice of responses to
+operator policy rather than prediction, and always retains a
+signature made with an algorithm that conforming validators are
+required to support.
+
+Other work reduces response sizes by different means, and can be
+used alongside this document. {{?I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}}
+specifies signatures in Merkle Tree Ladder mode, most of which are
+short "condensed" signatures, and
+{{?I-D.hdong-dnsop-ml-dsa-mtl-dnssec-sigtag-ext}} allows a client to
+indicate which signed ladders it already holds so that a server can
+omit them. Those mechanisms reduce the size of individual signatures
+made with one algorithm, where this document omits entire RRSIG
+records made with other algorithms.
+{{?I-D.johani-dnsop-dnssec-alg-split}} confines a post-quantum
+algorithm to a zone's key-signing keys, so that RRsets other than the
+apex DNSKEY RRset carry only small signatures; it changes which
+signatures a zone contains, where this document changes only which
+signatures a response contains. {{?I-D.wagope-dnsop-do-bit}} proposes
+that resolvers which do not validate clear the DO bit, and so receive
+no signatures at all.
+
+
 # Security Considerations
 
 ## Downgrade
@@ -487,7 +569,7 @@ RRset was truncated and is unusable, and that every RRset is complete
 but optional signatures were omitted. The Extended DNS Error in this
 document conveys the second meaning without disturbing the first.
 
-## Client Signalling of Supported Algorithms
+## Client Signalling of Supported Algorithms {#client-signalling}
 
 A client could tell a server which algorithms it supports, and the
 server could include only signatures made with those algorithms. The
@@ -495,7 +577,8 @@ DNSSEC Algorithm Understood (DAU) option {{?RFC6975}} already conveys
 this information, but {{Section 6 of RFC6975}} says that it &#77;UST NOT
 trigger RRSIG filtering, and it describes algorithms a client
 understands rather than signatures a client wants. A new EDNS option
-could be defined instead. Either approach depends on clients being
+could be defined instead, as in {{I-D.huque-dnssec-alg-nego}}
+({{related}}). Either approach depends on clients being
 updated, which works against the aim of helping clients that have not
 been. The approach in this document needs no client change, and
 leaves client signalling available as a later addition.
