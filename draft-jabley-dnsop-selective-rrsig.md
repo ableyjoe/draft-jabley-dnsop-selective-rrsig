@@ -38,6 +38,18 @@ normative:
     target: https://www.iana.org/assignments/dns-sec-alg-numbers
 
 informative:
+  SAC137:
+    title: "Preparing DNSSEC for Post-Quantum Cryptography"
+    author:
+      org: ICANN Security and Stability Advisory Committee
+    date: 2026-12-11
+    refcontent: SSAC Report SAC137
+    target: https://itp.cdn.icann.org/en/files/publications/sac-137-11-12-2026-en.pdf
+  UNBOUND-CONF:
+    title: "unbound.conf(5)"
+    author:
+      org: NLnet Labs
+    target: https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html
   CROCKER-00:
     title: Signaling Cryptographic Algorithm Understanding in DNSSEC
     author:
@@ -55,6 +67,8 @@ informative:
       - fullname: Juan Vanerio
       - fullname: Michael Waidner
     date: 2026-11
+    seriesinfo:
+      DOI: 10.1145/3847290.3859949
     target: https://arxiv.org/abs/2612.07315
     refcontent: ACM Workshop on Hot Topics in Networks (HotNets '26)
   I-D.jabley-dnsop-pq-dnssec-transition:
@@ -134,6 +148,16 @@ implications {{?RFC9715}}, or are truncated, costing the client a
 retry over TCP {{?RFC7766}}. Some resolvers and networks handle
 neither well.
 
+This document is not intended to keep UDP viable for DNSSEC in the
+long term. Large responses belong on stream transports, as
+{{SAC137}} (Action 1) also urges, and a resolver that wants every
+signature can always get them there. Omitting signatures from UDP
+responses is a concession, during the transition, to resolvers that
+still depend on UDP, most of which cannot use post-quantum signatures
+anyway; it reduces the cost that dual signing would otherwise impose
+on them, and on the authoritative servers that answer them
+({{SAC137}}, Recommendation 2).
+
 DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated ({{Section 5.11 of !RFC6840}}). A response that carries
@@ -184,9 +208,15 @@ Validation-Mandatory Algorithm:
 
 Reference Algorithm Set:
 : For a zone with a DS RRset in its parent, the set of algorithms
-  that appear in that DS RRset. For a zone with no DS RRset, such as
-  the root zone, the set of algorithms of the trust anchors published
-  for that zone by its operator.
+  that appear in that DS RRset (for a validator, the authenticated
+  DS RRset). For a zone with no DS RRset, such as the root zone, the
+  set of algorithms of the trust anchors for that zone: for a
+  validator, those it has configured; for an authoritative server,
+  which cannot know what each validator has configured, those
+  published for the zone by its operator. The two coincide except
+  while the algorithms of a zone's trust anchors are being changed.
+  The same definition is used in
+  {{I-D.jabley-dnsop-local-signing-algorithm-policy}}.
 
 Reduced Response:
 : A response from which an authoritative server has omitted one or
@@ -215,6 +245,11 @@ algorithm is both
 
 If no RRSIG record that satisfies both conditions covers the RRset,
 the server MUST NOT omit any RRSIG record covering that RRset.
+
+For a zone with no DS RRset, an authoritative server SHOULD NOT omit
+any RRSIG records while the algorithms of the zone's published trust
+anchors are being changed, since validators may then have configured
+trust anchors that differ from those published.
 
 The intention of this rule is that every validator conforming to
 {{RFC9904}} is able to validate each RRset in a Reduced Response,
@@ -291,13 +326,19 @@ validates a Reduced Response as it would any other response, and accepts any val
 ({{Section 5.11 of RFC6840}}).
 
 Some validator implementations offer an option to require that
-every RRset be signed with every algorithm in the zone's DS RRset.
-Such checks are not consistent with {{Section 5.11 of RFC6840}}, and
-will cause Reduced Responses to fail validation. Implementations that
-offer such checks SHOULD apply them only to responses received over
-a stream transport.
+every RRset be signed with every algorithm in the zone's DS RRset,
+such as the "harden-algo-downgrade" option of Unbound
+{{UNBOUND-CONF}}, which is off by default. Such checks are not
+consistent with {{Section 5.11 of RFC6840}}, and will cause Reduced
+Responses to fail validation. Implementations that offer such checks
+SHOULD apply them only to responses received over a stream transport.
 
-## Validators with a Local Algorithm Policy
+This does not weaken protection against downgrade for validators that
+want it. Every signature is available over a stream transport, and a
+validator that cares about downgrade uses one ({{local-policy}}). A
+validator that relies on UDP accepts any valid signature in any case.
+
+## Validators with a Local Algorithm Policy {#local-policy}
 
 A validator might adopt a local policy that requires, for zones whose
 Reference Algorithm Set includes a particular algorithm, that data be
@@ -333,6 +374,11 @@ zones whose Reference Algorithm Set includes algorithms its clients
 are expected to require, or SHOULD repeat a query over a stream
 transport on receiving the Extended DNS Error defined in this
 document.
+
+A forwarder that caches without validating, and serves validators
+further downstream, is in the same position. {{INFER}} (Section 5.4)
+identifies the same problem for its own mechanism, and notes that such
+forwarders are common.
 
 
 # Operational Considerations
@@ -509,6 +555,14 @@ but is otherwise harmless. Validators with a local algorithm policy
 are expected to determine whether a required signature is present
 from the signatures themselves, not from the Extended DNS Error.
 
+## Validation Cost
+
+A Reduced Response carries fewer signatures than the corresponding
+full response, and so reduces the work that a validator might do in
+trying them. {{INFER}} (Section 6) notes that serving fewer signatures
+also narrows the scope for attacks that exploit the cost of
+validating many signatures.
+
 ## Amplification
 
 A Reduced Response is smaller than the corresponding full response.
@@ -612,9 +666,9 @@ classification of algorithms.
 {:numbered="false"}
 
 Claude Code (Anthropic) was used in preparing this document: to
-explore ideas, to research prior work, to check statements about
-other documents and IANA registries, to check the document for
-internal consistency, to rearrange text for clarity, and to draft
-and edit text as directed by the author. Lumo Code was used for a
-further review before submission. The author reviewed the final text
-and is responsible for its content.
+explore ideas, to research prior work, to check statements about other
+documents and IANA registries, to check the document for internal
+consistency, to rearrange text for clarity, and to draft and edit text
+as directed by the author. Lumo (Lumo Max 2.0) was used for an
+independent review of the document before submission. The author
+reviewed the final text and is responsible for its content.
