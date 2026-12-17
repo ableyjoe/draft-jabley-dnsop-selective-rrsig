@@ -224,8 +224,8 @@ Reduced Response:
 
 Stream transport:
 : DNS over TCP {{RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over HTTPS
-  {{?RFC8484}}, DNS over QUIC {{?RFC9250}}, or any other transport for
-  DNS messages other than UDP.
+  {{?RFC8484}} or DNS over QUIC {{?RFC9250}}: at the time of writing,
+  every standardised transport for DNS messages other than UDP.
 
 
 # Authoritative Server Behaviour {#server}
@@ -597,8 +597,7 @@ DNSSEC encodings of those algorithms may differ slightly.
 
 | Algorithm               | Signature (octets) |
 |:------------------------|-------------------:|
-| ECDSA P-256 (13)        |                 64 |
-| Ed25519 (15)            |                 64 |
+| ECDSA P-384 (14)        |                 96 |
 | RSA/SHA-256, 2048 (8)   |                256 |
 | ML-DSA-44 (18)          |               2420 |
 | ML-DSA-65               |               3309 |
@@ -606,7 +605,7 @@ DNSSEC encodings of those algorithms may differ slightly.
 | SLH-DSA-SHA2-128f       |              17088 |
 {: title="Approximate signature sizes"}
 
-A positive response for a single RRset signed with ECDSA P-256 and
+A positive response for a single RRset signed with ECDSA P-384 and
 ML-DSA-44 carries roughly 2.5 KB of signatures; a negative response,
 which includes signed NSEC or NSEC3 and SOA RRsets, carries several
 times that. Either exceeds the 1232-octet payload size commonly
@@ -622,7 +621,7 @@ contains a full ML-DSA-44 signature.
 
 This appendix records approaches that were considered and not
 adopted, so that the reasons are available to reviewers. It is
-expected to be removed before publication.
+intended to be removed before publication.
 
 ## Setting TC in Reduced Responses
 
@@ -665,10 +664,11 @@ classification of algorithms.
 # Acknowledgments
 {:numbered="false"}
 
-Claude Code (Anthropic) was used in preparing this document: to
-explore ideas, to research prior work, to check statements about other
-documents and IANA registries, to check the document for internal
-consistency, to rearrange text for clarity, and to draft and edit text
-as directed by the author. Lumo (Lumo Max 2.0) was used for an
-independent review of the document before submission. The author
+This document was prepared with the help of two AI tools. Claude Code
+(Anthropic) was used to explore ideas, to research prior work, to
+check statements about other documents and IANA registries, and to
+check the document for internal consistency. Lumo (Lumo Max 2.0) was
+used for an independent review of the document before submission. The
+text was written and edited by the author and by both tools, and it is
+difficult to assess precisely how much each contributed. The author
 reviewed the final text and is responsible for its content.
