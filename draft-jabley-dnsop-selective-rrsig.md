@@ -664,11 +664,11 @@ classification of algorithms.
 # Acknowledgments
 {:numbered="false"}
 
-This document was prepared with the help of two AI tools. Claude
-Code (Anthropic) was used to explore ideas, to research prior work, to
+This document was prepared with the help of two AI tools. Claude Code
+(Anthropic) was used to explore ideas, to research prior work, to
 check statements about other documents and IANA registries, and to
 check the document for internal consistency. Lumo (Lumo Max 2.0) was
-used for an independent review of the document before submission.
-The text was written and edited by the author and by both tools,
-and it is difficult to assess precisely how much each contributed. The author reviewed the final text and is responsible
-for its content.
+used for an independent review of the document before submission. The
+text was written and edited by the author and by both tools, and it is
+difficult to assess precisely how much each contributed. The author
+reviewed the final text and is responsible for its content.
