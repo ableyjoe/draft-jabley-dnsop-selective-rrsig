@@ -607,3 +607,14 @@ requirements unchanged and applies only to the composition of
 individual responses, and it uses the existing "Implement for DNSSEC
 Validation" column in {{DNSKEY-IANA}} rather than a new
 classification of algorithms.
+
+# Acknowledgments
+{:numbered="false"}
+
+Claude Code (Anthropic) was used in preparing this document: to
+explore ideas, to research prior work, to check statements about
+other documents and IANA registries, to check the document for
+internal consistency, to rearrange text for clarity, and to draft
+and edit text as directed by the author. Lumo Code was used for a
+further review before submission. The author reviewed the final text
+and is responsible for its content.
