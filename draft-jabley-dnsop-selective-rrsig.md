@@ -66,6 +66,15 @@ informative:
     seriesinfo:
       Internet-Draft: draft-jabley-dnsop-pq-dnssec-transition-00
     refcontent: Work in Progress
+  I-D.jabley-dnsop-local-signing-algorithm-policy:
+    title: "Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"
+    author:
+      fullname: Joe Abley
+      organization: Cloudflare
+    date: 2026
+    seriesinfo:
+      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-01
+    refcontent: Work in Progress
   FIPS204:
     title: Module-Lattice-Based Digital Signature Standard
     author:
@@ -86,7 +95,7 @@ informative:
 --- abstract
 
 Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -96,8 +105,9 @@ sent over UDP, provided that at least one signature remains that
 every conforming validator is able to use. Responses with omitted
 signatures are marked with an Extended DNS Error, and are never sent
 over stream transports, so that a resolver that wants every
-signature can always obtain them. Zone signing requirements and
-validator behaviour are unchanged. This document updates RFC 4035.
+signature can always obtain them. Zone signing requirements are
+unchanged, and validators need no change to validate the responses.
+This document updates RFC 4035.
 
 --- middle
 
@@ -112,33 +122,23 @@ covering an RRset whenever it includes that RRset in the answer or
 authority section of a response, and to set the TC bit if they do
 not fit.
 
-Post-quantum signature algorithms produce signatures that are larger
-than those of the classical algorithms in common use, often by one
-or two orders of magnitude ({{sizes}}). A zone that is migrating from
-a classical algorithm to a post-quantum algorithm is likely to be
-signed with both for an extended period. During that period, most
-validators are not expected to support the post-quantum algorithm.
-The post-quantum signatures are of no use to those validators, but
-the requirements of {{RFC4035}} oblige the authoritative server to
-send them anyway.
+Post-quantum signatures are larger than traditional ones, often by one
+or two orders of magnitude ({{sizes}}). A zone moving to a
+post-quantum algorithm will be signed with both kinds for an extended
+period, during which most validators will not support the
+post-quantum algorithm and have no use for its signatures
+({{I-D.jabley-dnsop-pq-dnssec-transition}}). {{RFC4035}} nonetheless
+obliges the authoritative server to send them. Large UDP responses
+are prone to IP fragmentation, which is unreliable and has security
+implications {{?RFC9715}}, or are truncated, costing the client a
+retry over TCP {{?RFC7766}}. Some resolvers and networks handle
+neither well.
 
-Large responses carried over UDP are prone to IP fragmentation,
-which is unreliable and has security implications {{?RFC9715}}.
-Where a response does not fit in the payload size advertised by the
-client, the server sets the TC bit and the client is expected to
-retry over TCP {{?RFC7766}}, at the cost of additional round trips.
-Some resolvers, and some networks, handle neither large UDP responses
-nor TCP fallback well. Requiring every response from a dual-signed
-zone to carry signatures that the receiving validator will discard
-makes those failures more frequent, and increases the cost of
-deploying post-quantum algorithms at all.
-
-DNSSEC validation does not require every signature. A validator
+DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated ({{Section 5.11 of !RFC6840}}). A response that carries
-only the classical signatures for an RRset validates as secure for
-any validator that supports the classical algorithm, whether or not
-the post-quantum signatures are also present.
+only the traditional signatures for an RRset validates as secure for
+any validator that supports the traditional algorithm.
 
 This document allows an authoritative server to omit some RRSIG
 records from responses sent over UDP, subject to a constraint that
@@ -154,22 +154,23 @@ obtain them by asking over TCP ({{resolver}}).
 The rules for signing zones in {{Section 2.2 of RFC4035}} and
 {{Section 5.11 of RFC6840}} are unchanged: a dual-signed zone is still
 fully signed with every algorithm. Only the composition of individual
-responses changes. Validator behaviour is also unchanged.
+responses changes. Validators need no change to validate Reduced
+Responses; {{resolver}} gives advice for validators that apply
+stricter policies than {{Section 5.11 of RFC6840}}.
 
 The constraint on which signatures may be omitted does not refer to
-any particular algorithm, so the same mechanism remains useful later
-in a transition, when post-quantum algorithms are widely supported
-and the classical signatures are the ones that are no longer needed
-({{phases}}). The place of this mechanism in an overall transition to
-post-quantum algorithms is described in
-{{I-D.jabley-dnsop-pq-dnssec-transition}}.
+any particular algorithm, so the mechanism remains useful later in a
+transition, when the traditional signatures are the ones no longer
+needed ({{phases}}).
 
 
 # Conventions and Definitions
 
 {::boilerplate bcp14-tagged}
 
-This document uses DNS terminology defined in {{!RFC9499}}.
+This document uses DNS terminology defined in {{!RFC9499}}, and the
+terms "post-quantum algorithm" and "traditional algorithm" as defined
+in {{Section 2 of ?RFC9794}}.
 
 Validation-Mandatory Algorithm:
 : A DNSSEC algorithm for which the value of the "Implement for DNSSEC
@@ -191,10 +192,10 @@ Reduced Response:
 : A response from which an authoritative server has omitted one or
   more RRSIG records in accordance with this document.
 
-Stream Transport:
-: DNS over TCP {{RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over QUIC
-  {{?RFC9250}}, DNS over HTTPS {{?RFC8484}}, or any other transport
-  for DNS messages other than UDP.
+Stream transport:
+: DNS over TCP {{RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over HTTPS
+  {{?RFC8484}}, DNS over QUIC {{?RFC9250}}, or any other transport for
+  DNS messages other than UDP.
 
 
 # Authoritative Server Behaviour {#server}
@@ -213,7 +214,7 @@ algorithm is both
   the RRset.
 
 If no RRSIG record that satisfies both conditions covers the RRset,
-no RRSIG record covering that RRset may be omitted.
+the server MUST NOT omit any RRSIG record covering that RRset.
 
 The intention of this rule is that every validator conforming to
 {{RFC9904}} is able to validate each RRset in a Reduced Response,
@@ -235,8 +236,8 @@ this document.
 ## Stream Transports
 
 An authoritative server MUST NOT omit RRSIG records under this
-document from a response sent over a Stream Transport. Stream
-Transports do not have the size constraints that motivate this
+document from a response sent over a stream transport. Stream
+transports do not have the size constraints that motivate this
 document, and the guarantee that a full set of signatures is
 available over them is what allows a resolver to choose to receive
 every signature ({{resolver}}).
@@ -261,7 +262,7 @@ always carry this option.
 
 The Extended DNS Error tells the client that the response is a
 Reduced Response, and that a response containing every signature is
-available over a Stream Transport. It does not change the RCODE, and
+available over a stream transport. It does not change the RCODE, and
 a client that does not recognise the INFO-CODE can ignore it.
 
 ## Update to RFC 4035
@@ -285,9 +286,8 @@ zone contains, is not updated.
 
 ## Validators
 
-No change to validator behaviour is required. A validator that
-receives a Reduced Response validates it as it would any other
-response, and accepts any valid path to a trust anchor
+A validator needs no change to validate a Reduced Response. It
+validates a Reduced Response as it would any other response, and accepts any valid path to a trust anchor
 ({{Section 5.11 of RFC6840}}).
 
 Some validator implementations offer an option to require that
@@ -295,7 +295,7 @@ every RRset be signed with every algorithm in the zone's DS RRset.
 Such checks are not consistent with {{Section 5.11 of RFC6840}}, and
 will cause Reduced Responses to fail validation. Implementations that
 offer such checks SHOULD apply them only to responses received over
-a Stream Transport.
+a stream transport.
 
 ## Validators with a Local Algorithm Policy
 
@@ -303,21 +303,19 @@ A validator might adopt a local policy that requires, for zones whose
 Reference Algorithm Set includes a particular algorithm, that data be
 validated using that algorithm, such as the policy for post-quantum
 algorithms described in
-{{?I-D.jabley-dnsop-local-signing-algorithm-policy}}.
+{{I-D.jabley-dnsop-local-signing-algorithm-policy}}.
 
 A validator with such a policy SHOULD send queries to the
-authoritative servers for those zones over a Stream Transport. A
+authoritative servers for those zones over a stream transport. A
 validator that sends such a query over UDP and receives a Reduced
 Response, recognised either by the Extended DNS Error defined in this
 document or by the absence of a signature it requires, SHOULD repeat
-the query over a Stream Transport before treating the response as
+the query over a stream transport before treating the response as
 bogus.
 
-A validator that applies such a policy, sends its queries only over
-UDP, and receives Reduced Responses will consider the data bogus.
-This is a consequence of combining a strict local policy with a
-transport that cannot reliably carry the signatures that the policy
-requires, and is not a failure of the zone or the authoritative
+A validator that applies such a policy but queries only over UDP
+will consider Reduced Responses bogus. That is a consequence of its
+own configuration, not a failure of the zone or the authoritative
 server.
 
 ## Caching
@@ -330,10 +328,10 @@ not receive it.
 
 A resolver that serves validating clients with local algorithm
 policies, or that cannot know whether its clients have such policies,
-SHOULD use a Stream Transport to obtain a full set of signatures for
+SHOULD use a stream transport to obtain a full set of signatures for
 zones whose Reference Algorithm Set includes algorithms its clients
-are expected to require, or SHOULD repeat a query over a Stream
-Transport on receiving the Extended DNS Error defined in this
+are expected to require, or SHOULD repeat a query over a stream
+transport on receiving the Extended DNS Error defined in this
 document.
 
 
@@ -363,13 +361,11 @@ Advertised payload size:
   server already has, needs no configuration, and avoids TC fallback
   for responses that can be made to fit.
 
-An allowlist needs to be maintained. Resolver operators change their
-addressing, and a client that is wrongly listed will receive Reduced
-Responses without any visible failure. During the early stages of a
-transition this is usually harmless, since such a client will still
-validate the response using the remaining signatures; a client that
-cares about the omitted signatures can obtain them over a Stream
-Transport.
+An allowlist needs to be maintained, since resolver operators change
+their addressing. A client that is wrongly listed receives Reduced
+Responses without visible failure, which is usually harmless: it
+still validates them using the remaining signatures, and can obtain
+the omitted ones over a stream transport if it wants them.
 
 ## Responses That Cannot Be Reduced
 
@@ -385,37 +381,33 @@ and TCP fallback is expected to be adequate for them.
 A zone whose Reference Algorithm Set contains no Validation-Mandatory
 Algorithm cannot benefit from this document.
 
-## Phases of a Transition {#phases}
+## Effect over a Transition {#phases}
 
 The rule in {{server}} refers to the status of algorithms in
 {{DNSKEY-IANA}}, not to any particular algorithm, and its effect
 changes as that status changes.
 
-1. A zone is signed with a classical algorithm that is a
-   Validation-Mandatory Algorithm and a post-quantum algorithm that
-   is not. Post-quantum signatures can be omitted from responses to
-   selected clients. Classical signatures cannot be omitted.
+While a zone is signed with a traditional algorithm that is a
+Validation-Mandatory Algorithm and a post-quantum algorithm that is
+not, post-quantum signatures can be omitted from responses to
+selected clients, and traditional signatures cannot. This is phase 2
+of the transition plan in {{I-D.jabley-dnsop-pq-dnssec-transition}}.
 
-2. The post-quantum algorithm becomes a Validation-Mandatory
-   Algorithm. Either set of signatures can now be omitted, and a
-   server can choose to send only post-quantum signatures to clients
-   known to support the post-quantum algorithm, and only classical
-   signatures to clients known to have difficulty with large
-   responses. A client allowlist built for the first phase identifies
-   clients with size constraints, not clients that support a
-   particular algorithm, and other means of classifying clients would
-   be needed; these are out of scope for this document.
+If the post-quantum algorithm becomes a Validation-Mandatory
+Algorithm, either set of signatures can be omitted. Choosing which to
+omit for which clients would need a way of classifying clients by the
+algorithms they support, rather than by their ability to receive
+large responses; that is out of scope for this document.
 
-3. The classical algorithm is removed from the zone and its DS
-   RRset, and this document no longer applies to the zone.
-
-These correspond to phases 2 and 4 of the transition described in
-{{I-D.jabley-dnsop-pq-dnssec-transition}}.
+Once the traditional algorithm has been removed from the zone and its
+DS RRset, as in phase 4 of the plan, this document no longer applies
+to the zone unless it is signed with more than one post-quantum
+algorithm.
 
 ## Measurement
 
 The Extended DNS Error defined in this document, together with the
-rate at which clients repeat queries over Stream Transports after
+rate at which clients repeat queries over stream transports after
 receiving it, gives zone operators some indication of how many
 resolvers want signatures that they are not receiving over UDP.
 
@@ -450,8 +442,8 @@ signal from the client and no change to validators. The decision to
 omit signatures is made by the authoritative server according to its
 own policy ({{selection}}), and is constrained so that every
 conforming validator can still validate the response ({{server}}).
-Responses with every signature remain available over Stream
-Transports, so a client that wants them does not need to negotiate
+Responses with every signature remain available over stream
+transports, so a client that wants them does not need to negotiate
 for them. Client signalling is discussed further in
 {{client-signalling}}.
 
@@ -487,23 +479,23 @@ no signatures at all.
 
 ## Downgrade
 
-While a classical algorithm remains in a zone's Reference Algorithm
+While a traditional algorithm remains in a zone's Reference Algorithm
 Set, a validator that supports it will accept data validated with it,
 whether or not post-quantum signatures are present
 ({{Section 5.11 of RFC6840}}). Any party on the path between a
 resolver and an authoritative server can already remove the
 post-quantum RRSIG records from a UDP response without affecting
-validation, and an attacker able to forge classical signatures can
+validation, and an attacker able to forge traditional signatures can
 already present data that validates. An authoritative server that
 omits signatures on its own initiative gives an attacker no capability
 that the attacker did not already have.
 
-A validator that wants protection against compromise of the classical
+A validator that wants protection against compromise of the traditional
 algorithm needs a local policy keyed on the zone's DS RRset
 ({{resolver}}) and a chain of trust that is signed with the
 post-quantum algorithm from its trust anchor down
 ({{I-D.jabley-dnsop-pq-dnssec-transition}}). It retrieves the
-signatures it requires over a Stream Transport, where this document
+signatures it requires over a stream transport, where this document
 ensures that they are always available.
 
 ## Integrity of the Extended DNS Error
@@ -512,7 +504,7 @@ Extended DNS Errors are not authenticated by DNSSEC. An attacker can
 remove the "Signatures Omitted" Extended DNS Error from a response, or
 add it to one. Removing it gives the attacker nothing it could not
 achieve by removing signatures. Adding it may cause a resolver to
-repeat a query over a Stream Transport, which costs an extra exchange
+repeat a query over a stream transport, which costs an extra exchange
 but is otherwise harmless. Validators with a local algorithm policy
 are expected to determine whether a required signature is present
 from the signatures themselves, not from the Extended DNS Error.
@@ -545,7 +537,7 @@ Reference:
 # Signature Sizes {#sizes}
 
 The following table gives approximate signature sizes in octets for
-some classical and post-quantum algorithms, for comparison. Sizes for
+some traditional and post-quantum algorithms, for comparison. Sizes for
 post-quantum algorithms are taken from {{FIPS204}} and {{FIPS205}};
 DNSSEC encodings of those algorithms may differ slightly.
 
@@ -554,7 +546,7 @@ DNSSEC encodings of those algorithms may differ slightly.
 | ECDSA P-256 (13)        |                 64 |
 | Ed25519 (15)            |                 64 |
 | RSA/SHA-256, 2048 (8)   |                256 |
-| ML-DSA-44               |               2420 |
+| ML-DSA-44 (18)          |               2420 |
 | ML-DSA-65               |               3309 |
 | SLH-DSA-SHA2-128s       |               7856 |
 | SLH-DSA-SHA2-128f       |              17088 |
@@ -565,6 +557,11 @@ ML-DSA-44 carries roughly 2.5 KB of signatures; a negative response,
 which includes signed NSEC or NSEC3 and SOA RRsets, carries several
 times that. Either exceeds the 1232-octet payload size commonly
 advertised by resolvers.
+
+MTL-ML-DSA-44 (19) {{I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}} does not fit
+in the table. Most of its signatures are condensed signatures of a
+few hundred octets, but a signature that carries a signed ladder also
+contains a full ML-DSA-44 signature.
 
 
 # Alternatives Considered
