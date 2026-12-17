@@ -101,7 +101,8 @@ Table of Contents
    7.  Security Considerations
      7.1.  Downgrade
      7.2.  Integrity of the Extended DNS Error
-     7.3.  Amplification
+     7.3.  Validation Cost
+     7.4.  Amplification
    8.  IANA Considerations
    9.  References
      9.1.  Normative References
@@ -135,6 +136,16 @@ Table of Contents
    are prone to IP fragmentation, which is unreliable and has security
    implications [RFC9715], or are truncated, costing the client a retry
    over TCP [RFC7766].  Some resolvers and networks handle neither well.
+
+   This document is not intended to keep UDP viable for DNSSEC in the
+   long term.  Large responses belong on stream transports, as [SAC137]
+   (Action 1) also urges, and a resolver that wants every signature can
+   always get them there.  Omitting signatures from UDP responses is a
+   concession, during the transition, to resolvers that still depend on
+   UDP, most of which cannot use post-quantum signatures anyway; it
+   reduces the cost that dual signing would otherwise impose on them,
+   and on the authoritative servers that answer them ([SAC137],
+   Recommendation 2).
 
    DNSSEC validation does not require every signature: a validator
    accepts any valid path from a trust anchor to the data being
@@ -182,9 +193,15 @@ Table of Contents
       [DNSKEY-IANA] is "MUST" [RFC9904].
 
    Reference Algorithm Set:  For a zone with a DS RRset in its parent,
-      the set of algorithms that appear in that DS RRset.  For a zone
-      with no DS RRset, such as the root zone, the set of algorithms of
-      the trust anchors published for that zone by its operator.
+      the set of algorithms that appear in that DS RRset (for a
+      validator, the authenticated DS RRset).  For a zone with no DS
+      RRset, such as the root zone, the set of algorithms of the trust
+      anchors for that zone: for a validator, those it has configured;
+      for an authoritative server, which cannot know what each validator
+      has configured, those published for the zone by its operator.  The
+      two coincide except while the algorithms of a zone's trust anchors
+      are being changed.  The same definition is used in
+      [I-D.jabley-dnsop-local-signing-algorithm-policy].
 
    Reduced Response:  A response from which an authoritative server has
       omitted one or more RRSIG records in accordance with this
@@ -212,6 +229,11 @@ Table of Contents
 
    If no RRSIG record that satisfies both conditions covers the RRset,
    the server MUST NOT omit any RRSIG record covering that RRset.
+
+   For a zone with no DS RRset, an authoritative server SHOULD NOT omit
+   any RRSIG records while the algorithms of the zone's published trust
+   anchors are being changed, since validators may then have configured
+   trust anchors that differ from those published.
 
    The intention of this rule is that every validator conforming to
    [RFC9904] is able to validate each RRset in a Reduced Response, using
@@ -286,11 +308,17 @@ Table of Contents
    accepts any valid path to a trust anchor (Section 5.11 of [RFC6840]).
 
    Some validator implementations offer an option to require that every
-   RRset be signed with every algorithm in the zone's DS RRset.  Such
-   checks are not consistent with Section 5.11 of [RFC6840], and will
-   cause Reduced Responses to fail validation.  Implementations that
-   offer such checks SHOULD apply them only to responses received over a
-   stream transport.
+   RRset be signed with every algorithm in the zone's DS RRset, such as
+   the "harden-algo-downgrade" option of Unbound [UNBOUND-CONF], which
+   is off by default.  Such checks are not consistent with Section 5.11
+   of [RFC6840], and will cause Reduced Responses to fail validation.
+   Implementations that offer such checks SHOULD apply them only to
+   responses received over a stream transport.
+
+   This does not weaken protection against downgrade for validators that
+   want it.  Every signature is available over a stream transport, and a
+   validator that cares about downgrade uses one (Section 4.2).  A
+   validator that relies on UDP accepts any valid signature in any case.
 
 4.2.  Validators with a Local Algorithm Policy
 
@@ -327,6 +355,11 @@ Table of Contents
    are expected to require, or SHOULD repeat a query over a stream
    transport on receiving the Extended DNS Error defined in this
    document.
+
+   A forwarder that caches without validating, and serves validators
+   further downstream, is in the same position.  [INFER] (Section 5.4)
+   identifies the same problem for its own mechanism, and notes that
+   such forwarders are common.
 
 5.  Operational Considerations
 
@@ -500,7 +533,15 @@ Table of Contents
    signature is present from the signatures themselves, not from the
    Extended DNS Error.
 
-7.3.  Amplification
+7.3.  Validation Cost
+
+   A Reduced Response carries fewer signatures than the corresponding
+   full response, and so reduces the work that a validator might do in
+   trying them.  [INFER] (Section 6) notes that serving fewer signatures
+   also narrows the scope for attacks that exploit the cost of
+   validating many signatures.
+
+7.4.  Amplification
 
    A Reduced Response is smaller than the corresponding full response.
    Where an authoritative server sends Reduced Responses to a client
@@ -651,8 +692,8 @@ Table of Contents
    [INFER]    Schmid, S., Schulmann, H., Vanerio, J., and M. Waidner,
               "Infer, Don't Negotiate: Unilateral ML-Based Cipher
               Selection for DNSSEC", ACM Workshop on Hot Topics in
-              Networks (HotNets '26), November 2026,
-              <https://arxiv.org/abs/2612.07315>.
+              Networks (HotNets '26), DOI 10.1145/3847290.3859949,
+              November 2026, <https://arxiv.org/abs/2612.07315>.
 
    [RFC2181]  Elz, R. and R. Bush, "Clarifications to the DNS
               Specification", RFC 2181, DOI 10.17487/RFC2181, July 1997,
@@ -695,6 +736,17 @@ Table of Contents
               Post-Quantum Traditional Hybrid Schemes", RFC 9794,
               DOI 10.17487/RFC9794, June 2025,
               <https://www.rfc-editor.org/rfc/rfc9794>.
+
+   [SAC137]   ICANN Security and Stability Advisory Committee,
+              "Preparing DNSSEC for Post-Quantum Cryptography", SSAC
+              Report SAC137, 11 December 2026,
+              <https://itp.cdn.icann.org/en/files/publications/sac-
+              137-11-12-2026-en.pdf>.
+
+   [UNBOUND-CONF]
+              NLnet Labs, "unbound.conf(5)", n.d.,
+              <https://unbound.docs.nlnetlabs.nl/en/latest/manpages/
+              unbound.conf.html>.
 
 Appendix A.  Signature Sizes
 
@@ -784,9 +836,9 @@ Acknowledgments
    explore ideas, to research prior work, to check statements about
    other documents and IANA registries, to check the document for
    internal consistency, to rearrange text for clarity, and to draft and
-   edit text as directed by the author.  Lumo Code was used for a
-   further review before submission.  The author reviewed the final text
-   and is responsible for its content.
+   edit text as directed by the author.  Lumo (Lumo Max 2.0) was used
+   for an independent review of the document before submission.  The
+   author reviewed the final text and is responsible for its content.
 
 Author's Address
 
