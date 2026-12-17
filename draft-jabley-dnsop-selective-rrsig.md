@@ -155,8 +155,7 @@ signature can always get them there. Omitting signatures from UDP
 responses is a concession, during the transition, to resolvers that
 still depend on UDP, most of which cannot use post-quantum signatures
 anyway; it reduces the cost that dual signing would otherwise impose
-on them, and on the authoritative servers that answer them
-({{SAC137}}, Recommendation 2).
+on them, and on the authoritative servers that answer them.
 
 DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
