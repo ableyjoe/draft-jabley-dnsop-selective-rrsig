@@ -93,33 +93,23 @@ covering an RRset whenever it includes that RRset in the answer or
 authority section of a response, and to set the TC bit if they do
 not fit.
 
-Post-quantum signature algorithms produce signatures that are larger
-than those of the classical algorithms in common use, often by one
-or two orders of magnitude ({{sizes}}). A zone that is migrating from
-a classical algorithm to a post-quantum algorithm is likely to be
-signed with both for an extended period. During that period, most
-validators are not expected to support the post-quantum algorithm.
-The post-quantum signatures are of no use to those validators, but
-the requirements of {{RFC4035}} oblige the authoritative server to
-send them anyway.
+Post-quantum signatures are larger than classical ones, often by one
+or two orders of magnitude ({{sizes}}). A zone moving to a
+post-quantum algorithm will be signed with both kinds for an extended
+period, during which most validators will not support the
+post-quantum algorithm and have no use for its signatures
+({{I-D.jabley-dnsop-pq-dnssec-transition}}). {{RFC4035}} nonetheless
+obliges the authoritative server to send them. Large UDP responses
+are prone to IP fragmentation, which is unreliable and has security
+implications {{?RFC9715}}, or are truncated, costing the client a
+retry over TCP {{?RFC7766}}. Some resolvers and networks handle
+neither well.
 
-Large responses carried over UDP are prone to IP fragmentation,
-which is unreliable and has security implications {{?RFC9715}}.
-Where a response does not fit in the payload size advertised by the
-client, the server sets the TC bit and the client is expected to
-retry over TCP {{?RFC7766}}, at the cost of additional round trips.
-Some resolvers, and some networks, handle neither large UDP responses
-nor TCP fallback well. Requiring every response from a dual-signed
-zone to carry signatures that the receiving validator will discard
-makes those failures more frequent, and increases the cost of
-deploying post-quantum algorithms at all.
-
-DNSSEC validation does not require every signature. A validator
+DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated ({{Section 5.11 of !RFC6840}}). A response that carries
 only the classical signatures for an RRset validates as secure for
-any validator that supports the classical algorithm, whether or not
-the post-quantum signatures are also present.
+any validator that supports the classical algorithm.
 
 This document allows an authoritative server to omit some RRSIG
 records from responses sent over UDP, subject to a constraint that
@@ -138,12 +128,9 @@ fully signed with every algorithm. Only the composition of individual
 responses changes. Validator behaviour is also unchanged.
 
 The constraint on which signatures may be omitted does not refer to
-any particular algorithm, so the same mechanism remains useful later
-in a transition, when post-quantum algorithms are widely supported
-and the classical signatures are the ones that are no longer needed
-({{phases}}). The place of this mechanism in an overall transition to
-post-quantum algorithms is described in
-{{I-D.jabley-dnsop-pq-dnssec-transition}}.
+any particular algorithm, so the mechanism remains useful later in a
+transition, when the classical signatures are the ones no longer
+needed ({{phases}}).
 
 
 # Conventions and Definitions
@@ -294,11 +281,9 @@ document or by the absence of a signature it requires, SHOULD repeat
 the query over a Stream Transport before treating the response as
 bogus.
 
-A validator that applies such a policy, sends its queries only over
-UDP, and receives Reduced Responses will consider the data bogus.
-This is a consequence of combining a strict local policy with a
-transport that cannot reliably carry the signatures that the policy
-requires, and is not a failure of the zone or the authoritative
+A validator that applies such a policy but queries only over UDP
+will consider Reduced Responses bogus. That is a consequence of its
+own configuration, not a failure of the zone or the authoritative
 server.
 
 ## Caching
@@ -344,13 +329,11 @@ Advertised payload size:
   server already has, needs no configuration, and avoids TC fallback
   for responses that can be made to fit.
 
-An allowlist needs to be maintained. Resolver operators change their
-addressing, and a client that is wrongly listed will receive Reduced
-Responses without any visible failure. During the early stages of a
-transition this is usually harmless, since such a client will still
-validate the response using the remaining signatures; a client that
-cares about the omitted signatures can obtain them over a Stream
-Transport.
+An allowlist needs to be maintained, since resolver operators change
+their addressing. A client that is wrongly listed receives Reduced
+Responses without visible failure, which is usually harmless: it
+still validates them using the remaining signatures, and can obtain
+the omitted ones over a Stream Transport if it wants them.
 
 ## Responses That Cannot Be Reduced
 
@@ -378,19 +361,16 @@ changes as that status changes.
    selected clients. Classical signatures cannot be omitted.
 
 2. The post-quantum algorithm becomes a Validation-Mandatory
-   Algorithm. Either set of signatures can now be omitted, and a
-   server can choose to send only post-quantum signatures to clients
-   known to support the post-quantum algorithm, and only classical
-   signatures to clients known to have difficulty with large
-   responses. A client allowlist built for the first phase identifies
-   clients with size constraints, not clients that support a
-   particular algorithm, and other means of classifying clients would
-   be needed; these are out of scope for this document.
+   Algorithm. Either set of signatures can now be omitted. Choosing
+   which to omit for which clients would need a way of classifying
+   clients by the algorithms they support, rather than by their
+   ability to receive large responses; that is out of scope for this
+   document.
 
 3. The classical algorithm is removed from the zone and its DS
    RRset, and this document no longer applies to the zone.
 
-These correspond to phases 2 and 4 of the transition described in
+These correspond to phases 2 and 4 of the transition plan in
 {{I-D.jabley-dnsop-pq-dnssec-transition}}.
 
 ## Measurement
