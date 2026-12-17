@@ -8,7 +8,7 @@
 <meta content="Joe Abley" name="author">
 <meta content="
        Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -1094,7 +1094,7 @@ svg {
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -1293,7 +1293,7 @@ requires an authoritative server to include all of the RRSIG records
 covering an RRset whenever it includes that RRset in the answer or
 authority section of a response, and to set the TC bit if they do
 not fit.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Post-quantum signatures are larger than classical ones, often by one
+<p id="section-1-2">Post-quantum signatures are larger than traditional ones, often by one
 or two orders of magnitude (<a href="#sizes" class="auto internal xref">Appendix A</a>). A zone moving to a
 post-quantum algorithm will be signed with both kinds for an extended
 period, during which most validators will not support the
@@ -1307,8 +1307,8 @@ neither well.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>). A response that carries
-only the classical signatures for an RRset validates as secure for
-any validator that supports the classical algorithm.<a href="#section-1-3" class="pilcrow">¶</a></p>
+only the traditional signatures for an RRset validates as secure for
+any validator that supports the traditional algorithm.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">This document allows an authoritative server to omit some RRSIG
 records from responses sent over UDP, subject to a constraint that
 guarantees that a usable signature remains (<a href="#server" class="auto internal xref">Section 3</a>). The server
@@ -1325,7 +1325,7 @@ fully signed with every algorithm. Only the composition of individual
 responses changes. Validator behaviour is also unchanged.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">The constraint on which signatures may be omitted does not refer to
 any particular algorithm, so the mechanism remains useful later in a
-transition, when the classical signatures are the ones no longer
+transition, when the traditional signatures are the ones no longer
 needed (<a href="#phases" class="auto internal xref">Section 5.3</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1338,7 +1338,9 @@ needed (<a href="#phases" class="auto internal xref">Section 5.3</a>).<a href="#
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses DNS terminology defined in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses DNS terminology defined in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>, and the
+terms "post-quantum algorithm" and "traditional algorithm" as defined
+in <span><a href="https://rfc-editor.org/rfc/rfc9794#section-2" class="relref">Section 2</a> of [<a href="#RFC9794" class="cite xref">RFC9794</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-3">
         <dt id="section-2-3.1">Validation-Mandatory Algorithm:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.2">
@@ -1615,10 +1617,10 @@ Algorithm cannot benefit from this document.<a href="#section-5.2-2" class="pilc
 changes as that status changes.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.3-2">
 <li id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1">A zone is signed with a classical algorithm that is a
+            <p id="section-5.3-2.1.1">A zone is signed with a traditional algorithm that is a
 Validation-Mandatory Algorithm and a post-quantum algorithm that
 is not. Post-quantum signatures can be omitted from responses to
-selected clients. Classical signatures cannot be omitted.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
+selected clients. Traditional signatures cannot be omitted.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-2.2">
             <p id="section-5.3-2.2.1">The post-quantum algorithm becomes a Validation-Mandatory
@@ -1629,7 +1631,7 @@ ability to receive large responses; that is out of scope for this
 document.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-2.3">
-            <p id="section-5.3-2.3.1">The classical algorithm is removed from the zone and its DS
+            <p id="section-5.3-2.3.1">The traditional algorithm is removed from the zone and its DS
 RRset, and this document no longer applies to the zone.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
@@ -1660,17 +1662,17 @@ resolvers want signatures that they are not receiving over UDP.<a href="#section
         <h3 id="name-downgrade">
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-downgrade" class="section-name selfRef">Downgrade</a>
         </h3>
-<p id="section-6.1-1">While a classical algorithm remains in a zone's Reference Algorithm
+<p id="section-6.1-1">While a traditional algorithm remains in a zone's Reference Algorithm
 Set, a validator that supports it will accept data validated with it,
 whether or not post-quantum signatures are present
 (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>). Any party on the path between a
 resolver and an authoritative server can already remove the
 post-quantum RRSIG records from a UDP response without affecting
-validation, and an attacker able to forge classical signatures can
+validation, and an attacker able to forge traditional signatures can
 already present data that validates. An authoritative server that
 omits signatures on its own initiative gives an attacker no capability
 that the attacker did not already have.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
-<p id="section-6.1-2">A validator that wants protection against compromise of the classical
+<p id="section-6.1-2">A validator that wants protection against compromise of the traditional
 algorithm needs a local policy keyed on the zone's DS RRset
 (<a href="#resolver" class="auto internal xref">Section 4</a>) and a chain of trust that is signed with the
 post-quantum algorithm from its trust anchor down
@@ -1838,8 +1840,12 @@ Error Codes" registry <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</
 <span class="refAuthor">Huitema, C.</span>, <span class="refAuthor">Dickinson, S.</span>, and <span class="refAuthor">A. Mankin</span>, <span class="refTitle">"DNS over Dedicated QUIC Connections"</span>, <span class="seriesInfo">RFC 9250</span>, <span class="seriesInfo">DOI 10.17487/RFC9250</span>, <time datetime="2022-05" class="refDate">May 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9250">https://www.rfc-editor.org/rfc/rfc9250</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9715">[RFC9715]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Fujiwara, K.</span> and <span class="refAuthor">P. Vixie</span>, <span class="refTitle">"IP Fragmentation Avoidance in DNS over UDP"</span>, <span class="seriesInfo">RFC 9715</span>, <span class="seriesInfo">DOI 10.17487/RFC9715</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9715">https://www.rfc-editor.org/rfc/rfc9715</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9794">[RFC9794]</dt>
+      <dd>
+<span class="refAuthor">Driscoll, F.</span>, <span class="refAuthor">Parsons, M.</span>, and <span class="refAuthor">B. Hale</span>, <span class="refTitle">"Terminology for Post-Quantum Traditional Hybrid Schemes"</span>, <span class="seriesInfo">RFC 9794</span>, <span class="seriesInfo">DOI 10.17487/RFC9794</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9794">https://www.rfc-editor.org/rfc/rfc9794</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1852,7 +1858,7 @@ Error Codes" registry <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-signature-sizes" class="section-name selfRef">Signature Sizes</a>
       </h2>
 <p id="appendix-A-1">The following table gives approximate signature sizes in octets for
-some classical and post-quantum algorithms, for comparison. Sizes for
+some traditional and post-quantum algorithms, for comparison. Sizes for
 post-quantum algorithms are taken from <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span> and <span>[<a href="#FIPS205" class="cite xref">FIPS205</a>]</span>;
 DNSSEC encodings of those algorithms may differ slightly.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <span id="name-approximate-signature-sizes"></span><table class="center" id="table-1">
