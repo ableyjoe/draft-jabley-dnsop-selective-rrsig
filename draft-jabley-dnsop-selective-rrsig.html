@@ -1395,8 +1395,8 @@ more RRSIG records in accordance with this document.<a href="#section-2-3.6.1" c
 <dt id="section-2-3.7">Stream transport:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.8">
           <p id="section-2-3.8.1">DNS over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>, DNS over TLS <span>[<a href="#RFC7858" class="cite xref">RFC7858</a>]</span>, DNS over HTTPS
-<span>[<a href="#RFC8484" class="cite xref">RFC8484</a>]</span>, DNS over QUIC <span>[<a href="#RFC9250" class="cite xref">RFC9250</a>]</span>, or any other transport for
-DNS messages other than UDP.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+<span>[<a href="#RFC8484" class="cite xref">RFC8484</a>]</span> or DNS over QUIC <span>[<a href="#RFC9250" class="cite xref">RFC9250</a>]</span>: at the time of writing,
+every standardised transport for DNS messages other than UDP.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -2020,12 +2020,8 @@ DNSSEC encodings of those algorithms may differ slightly.<a href="#appendix-A-1"
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">ECDSA P-256 (13)</td>
-            <td class="text-right" rowspan="1" colspan="1">64</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Ed25519 (15)</td>
-            <td class="text-right" rowspan="1" colspan="1">64</td>
+            <td class="text-left" rowspan="1" colspan="1">ECDSA P-384 (14)</td>
+            <td class="text-right" rowspan="1" colspan="1">96</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">RSA/SHA-256, 2048 (8)</td>
@@ -2049,7 +2045,7 @@ DNSSEC encodings of those algorithms may differ slightly.<a href="#appendix-A-1"
           </tr>
         </tbody>
       </table>
-<p id="appendix-A-3">A positive response for a single RRset signed with ECDSA P-256 and
+<p id="appendix-A-3">A positive response for a single RRset signed with ECDSA P-384 and
 ML-DSA-44 carries roughly 2.5 KB of signatures; a negative response,
 which includes signed NSEC or NSEC3 and SOA RRsets, carries several
 times that. Either exceeds the 1232-octet payload size commonly
@@ -2067,7 +2063,7 @@ contains a full ML-DSA-44 signature.<a href="#appendix-A-4" class="pilcrow">¶</
       </h2>
 <p id="appendix-B-1">This appendix records approaches that were considered and not
 adopted, so that the reasons are available to reviewers. It is
-expected to be removed before publication.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+intended to be removed before publication.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <div id="setting-tc-in-reduced-responses">
 <section id="appendix-B.1">
         <h3 id="name-setting-tc-in-reduced-respo">
@@ -2125,12 +2121,13 @@ classification of algorithms.<a href="#appendix-B.3-1" class="pilcrow">¶</a></p
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-C-1">Claude Code (Anthropic) was used in preparing this document: to
-explore ideas, to research prior work, to check statements about other
-documents and IANA registries, to check the document for internal
-consistency, to rearrange text for clarity, and to draft and edit text
-as directed by the author. Lumo (Lumo Max 2.0) was used for an
-independent review of the document before submission. The author
+<p id="appendix-C-1">This document was prepared with the help of two AI tools. Claude Code
+(Anthropic) was used to explore ideas, to research prior work, to
+check statements about other documents and IANA registries, and to
+check the document for internal consistency. Lumo (Lumo Max 2.0) was
+used for an independent review of the document before submission. The
+text was written and edited by the author and by both tools, and it is
+difficult to assess precisely how much each contributed. The author
 reviewed the final text and is responsible for its content.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 </section>
 </div>
