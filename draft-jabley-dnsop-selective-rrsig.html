@@ -8,7 +8,7 @@
 <meta content="Joe Abley" name="author">
 <meta content="
        Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -18,8 +18,9 @@ sent over UDP, provided that at least one signature remains that
 every conforming validator is able to use. Responses with omitted
 signatures are marked with an Extended DNS Error, and are never sent
 over stream transports, so that a resolver that wants every
-signature can always obtain them. Zone signing requirements and
-validator behaviour are unchanged. This document updates RFC 4035. 
+signature can always obtain them. Zone signing requirements are
+unchanged, and validators need no change to validate the responses.
+This document updates RFC 4035. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="dnssec" name="keyword">
@@ -1094,7 +1095,7 @@ svg {
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">Signatures made with post-quantum algorithms are much larger than
-those made with the classical algorithms in common use with DNSSEC.
+those made with the traditional algorithms in common use with DNSSEC.
 A zone that is signed with both kinds of algorithm during a
 transition produces responses that some resolvers, and some of the
 networks between them and authoritative servers, cannot receive
@@ -1104,8 +1105,9 @@ sent over UDP, provided that at least one signature remains that
 every conforming validator is able to use. Responses with omitted
 signatures are marked with an Extended DNS Error, and are never sent
 over stream transports, so that a resolver that wants every
-signature can always obtain them. Zone signing requirements and
-validator behaviour are unchanged. This document updates RFC 4035.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+signature can always obtain them. Zone signing requirements are
+unchanged, and validators need no change to validate the responses.
+This document updates RFC 4035.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1221,7 +1223,7 @@ validator behaviour are unchanged. This document updates RFC 4035.<a href="#sect
                 <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-responses-that-cannot-be-re" class="internal xref">Responses That Cannot Be Reduced</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
-                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-phases-of-a-transition" class="internal xref">Phases of a Transition</a></p>
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-effect-over-a-transition" class="internal xref">Effect over a Transition</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
                 <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-measurement" class="internal xref">Measurement</a></p>
@@ -1296,32 +1298,23 @@ requires an authoritative server to include all of the RRSIG records
 covering an RRset whenever it includes that RRset in the answer or
 authority section of a response, and to set the TC bit if they do
 not fit.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Post-quantum signature algorithms produce signatures that are larger
-than those of the classical algorithms in common use, often by one
-or two orders of magnitude (<a href="#sizes" class="auto internal xref">Appendix A</a>). A zone that is migrating from
-a classical algorithm to a post-quantum algorithm is likely to be
-signed with both for an extended period. During that period, most
-validators are not expected to support the post-quantum algorithm.
-The post-quantum signatures are of no use to those validators, but
-the requirements of <span>[<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> oblige the authoritative server to
-send them anyway.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Large responses carried over UDP are prone to IP fragmentation,
-which is unreliable and has security implications <span>[<a href="#RFC9715" class="cite xref">RFC9715</a>]</span>.
-Where a response does not fit in the payload size advertised by the
-client, the server sets the TC bit and the client is expected to
-retry over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>, at the cost of additional round trips.
-Some resolvers, and some networks, handle neither large UDP responses
-nor TCP fallback well. Requiring every response from a dual-signed
-zone to carry signatures that the receiving validator will discard
-makes those failures more frequent, and increases the cost of
-deploying post-quantum algorithms at all.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">DNSSEC validation does not require every signature. A validator
+<p id="section-1-2">Post-quantum signatures are larger than traditional ones, often by one
+or two orders of magnitude (<a href="#sizes" class="auto internal xref">Appendix A</a>). A zone moving to a
+post-quantum algorithm will be signed with both kinds for an extended
+period, during which most validators will not support the
+post-quantum algorithm and have no use for its signatures
+(<span>[<a href="#I-D.jabley-dnsop-pq-dnssec-transition" class="cite xref">I-D.jabley-dnsop-pq-dnssec-transition</a>]</span>). <span>[<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> nonetheless
+obliges the authoritative server to send them. Large UDP responses
+are prone to IP fragmentation, which is unreliable and has security
+implications <span>[<a href="#RFC9715" class="cite xref">RFC9715</a>]</span>, or are truncated, costing the client a
+retry over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>. Some resolvers and networks handle
+neither well.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">DNSSEC validation does not require every signature: a validator
 accepts any valid path from a trust anchor to the data being
 validated (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>). A response that carries
-only the classical signatures for an RRset validates as secure for
-any validator that supports the classical algorithm, whether or not
-the post-quantum signatures are also present.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">This document allows an authoritative server to omit some RRSIG
+only the traditional signatures for an RRset validates as secure for
+any validator that supports the traditional algorithm.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">This document allows an authoritative server to omit some RRSIG
 records from responses sent over UDP, subject to a constraint that
 guarantees that a usable signature remains (<a href="#server" class="auto internal xref">Section 3</a>). The server
 decides when to do this according to local policy, for example based
@@ -1330,18 +1323,17 @@ responses (<a href="#selection" class="auto internal xref">Section 5.1</a>). Res
 omitted are marked with a new Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span>, and
 signatures are never omitted from responses sent over stream
 transports, so a resolver that wants every signature can always
-obtain them by asking over TCP (<a href="#resolver" class="auto internal xref">Section 4</a>).<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The rules for signing zones in <span><a href="https://rfc-editor.org/rfc/rfc4035#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> and
+obtain them by asking over TCP (<a href="#resolver" class="auto internal xref">Section 4</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The rules for signing zones in <span><a href="https://rfc-editor.org/rfc/rfc4035#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span> and
 <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span> are unchanged: a dual-signed zone is still
 fully signed with every algorithm. Only the composition of individual
-responses changes. Validator behaviour is also unchanged.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">The constraint on which signatures may be omitted does not refer to
-any particular algorithm, so the same mechanism remains useful later
-in a transition, when post-quantum algorithms are widely supported
-and the classical signatures are the ones that are no longer needed
-(<a href="#phases" class="auto internal xref">Section 5.3</a>). The place of this mechanism in an overall transition to
-post-quantum algorithms is described in
-<span>[<a href="#I-D.jabley-dnsop-pq-dnssec-transition" class="cite xref">I-D.jabley-dnsop-pq-dnssec-transition</a>]</span>.<a href="#section-1-7" class="pilcrow">¶</a></p>
+responses changes. Validators need no change to validate Reduced
+Responses; <a href="#resolver" class="auto internal xref">Section 4</a> gives advice for validators that apply
+stricter policies than <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The constraint on which signatures may be omitted does not refer to
+any particular algorithm, so the mechanism remains useful later in a
+transition, when the traditional signatures are the ones no longer
+needed (<a href="#phases" class="auto internal xref">Section 5.3</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions-and-definitions">
@@ -1353,7 +1345,9 @@ post-quantum algorithms is described in
 "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">This document uses DNS terminology defined in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses DNS terminology defined in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>, and the
+terms "post-quantum algorithm" and "traditional algorithm" as defined
+in <span><a href="https://rfc-editor.org/rfc/rfc9794#section-2" class="relref">Section 2</a> of [<a href="#RFC9794" class="cite xref">RFC9794</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-3">
         <dt id="section-2-3.1">Validation-Mandatory Algorithm:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.2">
@@ -1377,11 +1371,11 @@ for that zone by its operator.<a href="#section-2-3.4.1" class="pilcrow">¶</a><
 more RRSIG records in accordance with this document.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-3.7">Stream Transport:</dt>
+<dt id="section-2-3.7">Stream transport:</dt>
         <dd style="margin-left: 1.5em" id="section-2-3.8">
-          <p id="section-2-3.8.1">DNS over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>, DNS over TLS <span>[<a href="#RFC7858" class="cite xref">RFC7858</a>]</span>, DNS over QUIC
-<span>[<a href="#RFC9250" class="cite xref">RFC9250</a>]</span>, DNS over HTTPS <span>[<a href="#RFC8484" class="cite xref">RFC8484</a>]</span>, or any other transport
-for DNS messages other than UDP.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+          <p id="section-2-3.8.1">DNS over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>, DNS over TLS <span>[<a href="#RFC7858" class="cite xref">RFC7858</a>]</span>, DNS over HTTPS
+<span>[<a href="#RFC8484" class="cite xref">RFC8484</a>]</span>, DNS over QUIC <span>[<a href="#RFC9250" class="cite xref">RFC9250</a>]</span>, or any other transport for
+DNS messages other than UDP.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1413,7 +1407,7 @@ the RRset.<a href="#section-3.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-3.1-3">If no RRSIG record that satisfies both conditions covers the RRset,
-no RRSIG record covering that RRset may be omitted.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+the server <span class="bcp14">MUST NOT</span> omit any RRSIG record covering that RRset.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
 <p id="section-3.1-4">The intention of this rule is that every validator conforming to
 <span>[<a href="#RFC9904" class="cite xref">RFC9904</a>]</span> is able to validate each RRset in a Reduced Response,
 using a signature whose algorithm also appears in the chain of trust
@@ -1436,8 +1430,8 @@ this document.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-stream-transports" class="section-name selfRef">Stream Transports</a>
         </h3>
 <p id="section-3.2-1">An authoritative server <span class="bcp14">MUST NOT</span> omit RRSIG records under this
-document from a response sent over a Stream Transport. Stream
-Transports do not have the size constraints that motivate this
+document from a response sent over a stream transport. Stream
+transports do not have the size constraints that motivate this
 document, and the guarantee that a full set of signatures is
 available over them is what allows a resolver to choose to receive
 every signature (<a href="#resolver" class="auto internal xref">Section 4</a>).<a href="#section-3.2-1" class="pilcrow">¶</a></p>
@@ -1469,7 +1463,7 @@ had the DO bit set, it included an OPT record, and the response can
 always carry this option.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
 <p id="section-3.4-2">The Extended DNS Error tells the client that the response is a
 Reduced Response, and that a response containing every signature is
-available over a Stream Transport. It does not change the RCODE, and
+available over a stream transport. It does not change the RCODE, and
 a client that does not recognise the INFO-CODE can ignore it.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1503,16 +1497,15 @@ zone contains, is not updated.<a href="#section-3.5-3" class="pilcrow">¶</a></p
         <h3 id="name-validators">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-validators" class="section-name selfRef">Validators</a>
         </h3>
-<p id="section-4.1-1">No change to validator behaviour is required. A validator that
-receives a Reduced Response validates it as it would any other
-response, and accepts any valid path to a trust anchor
+<p id="section-4.1-1">A validator needs no change to validate a Reduced Response. It
+validates a Reduced Response as it would any other response, and accepts any valid path to a trust anchor
 (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>).<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1-2">Some validator implementations offer an option to require that
 every RRset be signed with every algorithm in the zone's DS RRset.
 Such checks are not consistent with <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>, and
 will cause Reduced Responses to fail validation. Implementations that
 offer such checks <span class="bcp14">SHOULD</span> apply them only to responses received over
-a Stream Transport.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+a stream transport.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="validators-with-a-local-algorithm-policy">
@@ -1526,17 +1519,15 @@ validated using that algorithm, such as the policy for post-quantum
 algorithms described in
 <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2">A validator with such a policy <span class="bcp14">SHOULD</span> send queries to the
-authoritative servers for those zones over a Stream Transport. A
+authoritative servers for those zones over a stream transport. A
 validator that sends such a query over UDP and receives a Reduced
 Response, recognised either by the Extended DNS Error defined in this
 document or by the absence of a signature it requires, <span class="bcp14">SHOULD</span> repeat
-the query over a Stream Transport before treating the response as
+the query over a stream transport before treating the response as
 bogus.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.2-3">A validator that applies such a policy, sends its queries only over
-UDP, and receives Reduced Responses will consider the data bogus.
-This is a consequence of combining a strict local policy with a
-transport that cannot reliably carry the signatures that the policy
-requires, and is not a failure of the zone or the authoritative
+<p id="section-4.2-3">A validator that applies such a policy but queries only over UDP
+will consider Reduced Responses bogus. That is a consequence of its
+own configuration, not a failure of the zone or the authoritative
 server.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1552,10 +1543,10 @@ that resolver whose local policy requires an omitted signature will
 not receive it.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">A resolver that serves validating clients with local algorithm
 policies, or that cannot know whether its clients have such policies,
-<span class="bcp14">SHOULD</span> use a Stream Transport to obtain a full set of signatures for
+<span class="bcp14">SHOULD</span> use a stream transport to obtain a full set of signatures for
 zones whose Reference Algorithm Set includes algorithms its clients
-are expected to require, or <span class="bcp14">SHOULD</span> repeat a query over a Stream
-Transport on receiving the Extended DNS Error defined in this
+are expected to require, or <span class="bcp14">SHOULD</span> repeat a query over a stream
+transport on receiving the Extended DNS Error defined in this
 document.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1598,13 +1589,11 @@ for responses that can be made to fit.<a href="#section-5.1-2.4.1" class="pilcro
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-5.1-3">An allowlist needs to be maintained. Resolver operators change their
-addressing, and a client that is wrongly listed will receive Reduced
-Responses without any visible failure. During the early stages of a
-transition this is usually harmless, since such a client will still
-validate the response using the remaining signatures; a client that
-cares about the omitted signatures can obtain them over a Stream
-Transport.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">An allowlist needs to be maintained, since resolver operators change
+their addressing. A client that is wrongly listed receives Reduced
+Responses without visible failure, which is usually harmless: it
+still validates them using the remaining signatures, and can obtain
+the omitted ones over a stream transport if it wants them.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="responses-that-cannot-be-reduced">
@@ -1626,37 +1615,26 @@ Algorithm cannot benefit from this document.<a href="#section-5.2-2" class="pilc
 </div>
 <div id="phases">
 <section id="section-5.3">
-        <h3 id="name-phases-of-a-transition">
-<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-phases-of-a-transition" class="section-name selfRef">Phases of a Transition</a>
+        <h3 id="name-effect-over-a-transition">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-effect-over-a-transition" class="section-name selfRef">Effect over a Transition</a>
         </h3>
 <p id="section-5.3-1">The rule in <a href="#server" class="auto internal xref">Section 3</a> refers to the status of algorithms in
 <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span>, not to any particular algorithm, and its effect
 changes as that status changes.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-5.3-2">
-<li id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1">A zone is signed with a classical algorithm that is a
-Validation-Mandatory Algorithm and a post-quantum algorithm that
-is not. Post-quantum signatures can be omitted from responses to
-selected clients. Classical signatures cannot be omitted.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.3-2.2">
-            <p id="section-5.3-2.2.1">The post-quantum algorithm becomes a Validation-Mandatory
-Algorithm. Either set of signatures can now be omitted, and a
-server can choose to send only post-quantum signatures to clients
-known to support the post-quantum algorithm, and only classical
-signatures to clients known to have difficulty with large
-responses. A client allowlist built for the first phase identifies
-clients with size constraints, not clients that support a
-particular algorithm, and other means of classifying clients would
-be needed; these are out of scope for this document.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.3-2.3">
-            <p id="section-5.3-2.3.1">The classical algorithm is removed from the zone and its DS
-RRset, and this document no longer applies to the zone.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-5.3-3">These correspond to phases 2 and 4 of the transition described in
-<span>[<a href="#I-D.jabley-dnsop-pq-dnssec-transition" class="cite xref">I-D.jabley-dnsop-pq-dnssec-transition</a>]</span>.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">While a zone is signed with a traditional algorithm that is a
+Validation-Mandatory Algorithm and a post-quantum algorithm that is
+not, post-quantum signatures can be omitted from responses to
+selected clients, and traditional signatures cannot. This is phase 2
+of the transition plan in <span>[<a href="#I-D.jabley-dnsop-pq-dnssec-transition" class="cite xref">I-D.jabley-dnsop-pq-dnssec-transition</a>]</span>.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">If the post-quantum algorithm becomes a Validation-Mandatory
+Algorithm, either set of signatures can be omitted. Choosing which to
+omit for which clients would need a way of classifying clients by the
+algorithms they support, rather than by their ability to receive
+large responses; that is out of scope for this document.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">Once the traditional algorithm has been removed from the zone and its
+DS RRset, as in phase 4 of the plan, this document no longer applies
+to the zone unless it is signed with more than one post-quantum
+algorithm.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="measurement">
@@ -1665,7 +1643,7 @@ RRset, and this document no longer applies to the zone.<a href="#section-5.3-2.3
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-measurement" class="section-name selfRef">Measurement</a>
         </h3>
 <p id="section-5.4-1">The Extended DNS Error defined in this document, together with the
-rate at which clients repeat queries over Stream Transports after
+rate at which clients repeat queries over stream transports after
 receiving it, gives zone operators some indication of how many
 resolvers want signatures that they are not receiving over UDP.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 </section>
@@ -1703,8 +1681,8 @@ signal from the client and no change to validators. The decision to
 omit signatures is made by the authoritative server according to its
 own policy (<a href="#selection" class="auto internal xref">Section 5.1</a>), and is constrained so that every
 conforming validator can still validate the response (<a href="#server" class="auto internal xref">Section 3</a>).
-Responses with every signature remain available over Stream
-Transports, so a client that wants them does not need to negotiate
+Responses with every signature remain available over stream
+transports, so a client that wants them does not need to negotiate
 for them. Client signalling is discussed further in
 <a href="#client-signalling" class="auto internal xref">Appendix B.2</a>.<a href="#section-6-3" class="pilcrow">¶</a></p>
 <p id="section-6-4"><span>[<a href="#INFER" class="cite xref">INFER</a>]</span> describes a system in which a proxy in front of an
@@ -1744,22 +1722,22 @@ no signatures at all.<a href="#section-6-5" class="pilcrow">¶</a></p>
         <h3 id="name-downgrade">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-downgrade" class="section-name selfRef">Downgrade</a>
         </h3>
-<p id="section-7.1-1">While a classical algorithm remains in a zone's Reference Algorithm
+<p id="section-7.1-1">While a traditional algorithm remains in a zone's Reference Algorithm
 Set, a validator that supports it will accept data validated with it,
 whether or not post-quantum signatures are present
 (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>). Any party on the path between a
 resolver and an authoritative server can already remove the
 post-quantum RRSIG records from a UDP response without affecting
-validation, and an attacker able to forge classical signatures can
+validation, and an attacker able to forge traditional signatures can
 already present data that validates. An authoritative server that
 omits signatures on its own initiative gives an attacker no capability
 that the attacker did not already have.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">A validator that wants protection against compromise of the classical
+<p id="section-7.1-2">A validator that wants protection against compromise of the traditional
 algorithm needs a local policy keyed on the zone's DS RRset
 (<a href="#resolver" class="auto internal xref">Section 4</a>) and a chain of trust that is signed with the
 post-quantum algorithm from its trust anchor down
 (<span>[<a href="#I-D.jabley-dnsop-pq-dnssec-transition" class="cite xref">I-D.jabley-dnsop-pq-dnssec-transition</a>]</span>). It retrieves the
-signatures it requires over a Stream Transport, where this document
+signatures it requires over a stream transport, where this document
 ensures that they are always available.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1772,7 +1750,7 @@ ensures that they are always available.<a href="#section-7.1-2" class="pilcrow">
 remove the "Signatures Omitted" Extended DNS Error from a response, or
 add it to one. Removing it gives the attacker nothing it could not
 achieve by removing signatures. Adding it may cause a resolver to
-repeat a query over a Stream Transport, which costs an extra exchange
+repeat a query over a stream transport, which costs an extra exchange
 but is otherwise harmless. Validators with a local algorithm policy
 are expected to determine whether a required signature is present
 from the signatures themselves, not from the Extended DNS Error.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
@@ -1903,7 +1881,7 @@ Error Codes" registry <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</
 <dd class="break"></dd>
 <dt id="I-D.jabley-dnsop-local-signing-algorithm-policy">[I-D.jabley-dnsop-local-signing-algorithm-policy]</dt>
         <dd>
-<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Supporting Quantum-Safe Algorithms in DNSSEC with Local Resolver Policy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-local-signing-algorithm-policy-00</span>, <time datetime="2026-08-06" class="refDate">6 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-00">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-00</a>&gt;</span>. </dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-local-signing-algorithm-policy-01</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.jabley-dnsop-pq-dnssec-transition">[I-D.jabley-dnsop-pq-dnssec-transition]</dt>
         <dd>
@@ -1954,8 +1932,12 @@ Error Codes" registry <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</
 <span class="refAuthor">Huitema, C.</span>, <span class="refAuthor">Dickinson, S.</span>, and <span class="refAuthor">A. Mankin</span>, <span class="refTitle">"DNS over Dedicated QUIC Connections"</span>, <span class="seriesInfo">RFC 9250</span>, <span class="seriesInfo">DOI 10.17487/RFC9250</span>, <time datetime="2022-05" class="refDate">May 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9250">https://www.rfc-editor.org/rfc/rfc9250</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9715">[RFC9715]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Fujiwara, K.</span> and <span class="refAuthor">P. Vixie</span>, <span class="refTitle">"IP Fragmentation Avoidance in DNS over UDP"</span>, <span class="seriesInfo">RFC 9715</span>, <span class="seriesInfo">DOI 10.17487/RFC9715</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9715">https://www.rfc-editor.org/rfc/rfc9715</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9794">[RFC9794]</dt>
+      <dd>
+<span class="refAuthor">Driscoll, F.</span>, <span class="refAuthor">Parsons, M.</span>, and <span class="refAuthor">B. Hale</span>, <span class="refTitle">"Terminology for Post-Quantum Traditional Hybrid Schemes"</span>, <span class="seriesInfo">RFC 9794</span>, <span class="seriesInfo">DOI 10.17487/RFC9794</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9794">https://www.rfc-editor.org/rfc/rfc9794</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1968,7 +1950,7 @@ Error Codes" registry <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-signature-sizes" class="section-name selfRef">Signature Sizes</a>
       </h2>
 <p id="appendix-A-1">The following table gives approximate signature sizes in octets for
-some classical and post-quantum algorithms, for comparison. Sizes for
+some traditional and post-quantum algorithms, for comparison. Sizes for
 post-quantum algorithms are taken from <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span> and <span>[<a href="#FIPS205" class="cite xref">FIPS205</a>]</span>;
 DNSSEC encodings of those algorithms may differ slightly.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <span id="name-approximate-signature-sizes"></span><table class="center" id="table-1">
@@ -1996,7 +1978,7 @@ DNSSEC encodings of those algorithms may differ slightly.<a href="#appendix-A-1"
             <td class="text-right" rowspan="1" colspan="1">256</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">ML-DSA-44</td>
+            <td class="text-left" rowspan="1" colspan="1">ML-DSA-44 (18)</td>
             <td class="text-right" rowspan="1" colspan="1">2420</td>
           </tr>
           <tr>
@@ -2018,6 +2000,10 @@ ML-DSA-44 carries roughly 2.5 KB of signatures; a negative response,
 which includes signed NSEC or NSEC3 and SOA RRsets, carries several
 times that. Either exceeds the 1232-octet payload size commonly
 advertised by resolvers.<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+<p id="appendix-A-4">MTL-ML-DSA-44 (19) <span>[<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span> does not fit
+in the table. Most of its signatures are condensed signatures of a
+few hundred octets, but a signature that carries a signed ladder also
+contains a full ML-DSA-44 signature.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="alternatives-considered">
