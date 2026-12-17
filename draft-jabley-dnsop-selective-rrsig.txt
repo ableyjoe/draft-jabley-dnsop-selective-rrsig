@@ -111,6 +111,7 @@ Table of Contents
      B.1.  Setting TC in Reduced Responses
      B.2.  Client Signalling of Supported Algorithms
      B.3.  Relaxing Zone Signing Requirements
+   Acknowledgments
    Author's Address
 
 1.  Introduction
@@ -776,6 +777,16 @@ B.3.  Relaxing Zone Signing Requirements
    individual responses, and it uses the existing "Implement for DNSSEC
    Validation" column in [DNSKEY-IANA] rather than a new classification
    of algorithms.
+
+Acknowledgments
+
+   Claude Code (Anthropic) was used in preparing this document: to
+   explore ideas, to research prior work, to check statements about
+   other documents and IANA registries, to check the document for
+   internal consistency, to rearrange text for clarity, and to draft and
+   edit text as directed by the author.  Lumo Code was used for a
+   further review before submission.  The author reviewed the final text
+   and is responsible for its content.
 
 Author's Address
 
